@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>BIR 2307 Withholding Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> 2307 Withholding Tracker <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance &amp; tax · Philippines</p>
+    <h1>Find the missing BIR Form 2307 before you file</h1>
+    <p class="lede">Every customer that withholds tax from your invoice owes you a certificate for it. No certificate, no tax credit — the money is gone at filing. Log what you billed and what has arrived, and see what is still missing while there is time to chase it.</p>
+    <div class="who">
+      <span class="pill">MSMEs and freelancers billing corporates</span>
+      <span class="pill reg">RR 2-98 ss. 2.58(B), 2.58.3 · Tax Code ss. 57–58</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="viewline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead to filing day</span></label>
+      <input type="date" id="asof">
+    </div>
+    <div class="field">
+      <label for="year">Taxable year</label>
+      <select id="year"><option value="">All years</option></select>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="missing" aria-pressed="true">What is missing?</button>
+    <button type="button" data-tab="chase" aria-pressed="false">Chase list</button>
+    <button type="button" data-tab="sales" aria-pressed="false">Sales</button>
+    <button type="button" data-tab="certs" aria-pressed="false">2307s received</button>
+    <button type="button" data-tab="customers" aria-pressed="false">Customers</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Deadlines &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── what is missing ───────── -->
+  <section class="card panel" id="panel-missing">
+    <h2>Tax withheld from you that no certificate covers yet</h2>
+    <div id="verdict"></div>
+    <ul class="alerts" id="alerts"></ul>
+
+    <h3 class="sub">By quarter</h3>
+    <p class="hint">Quarterly returns are cumulative, so "certified this year" is the credit your certificates support in that quarter's return.</p>
+    <div class="tablewrap" id="periods"></div>
+
+    <h3 class="sub">By customer and quarter, most pressing first</h3>
+    <div class="tablewrap" id="rows"></div>
+    <p class="hint" id="pending"></p>
+
+    <p class="note">This reconciles what you typed in and nothing else. A sale you did not log cannot show as missing, and a date typed wrongly stays wrong. Filing dates are the ones the rules give; when one lands on a weekend or holiday the BIR accepts the next working day, and the BIR sometimes extends a deadline — so the date here is never later than the real one. Confirm with your accountant before you file.</p>
+  </section>
+
+  <!-- ───────── chase list ───────── -->
+  <section class="card panel" id="panel-chase" hidden>
+    <h2>Who to chase, and what to send them</h2>
+    <p class="hint">One entry per customer with tax withheld in a closed quarter and no certificate for it. The letter states only what is in your log; read it before you send it.</p>
+    <div id="chase-list"></div>
+  </section>
+
+  <!-- ───────── sales ───────── -->
+  <section class="card panel" id="panel-sales" hidden>
+    <h2>Sales that a customer withheld on</h2>
+    <p class="hint">One line per invoice. The income payment is the invoice amount <strong>net of VAT</strong> — the figure the customer works the withholding on.</p>
+    <form id="sale-form" autocomplete="off">
+      <input type="hidden" name="id" value="0">
+      <div class="row3">
+        <div class="field"><label for="sale-customer">Customer</label><select id="sale-customer" name="customerId" required></select></div>
+        <div class="field"><label for="sale-invoice">Invoice number</label><input type="text" id="sale-invoice" name="invoice" required maxlength="60"></div>
+        <div class="field"><label for="sale-date">Invoice date</label><input type="date" id="sale-date" name="invoiceDate" required></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="sale-base">Income payment <span class="hint">₱, net of VAT</span></label><input type="text" id="sale-base" name="basePesos" inputmode="decimal" required placeholder="100,000.00"></div>
+        <div class="field"><label for="sale-rate">Rate % <span class="hint">blank = customer's usual</span></label><input type="text" id="sale-rate" name="ratePercent" inputmode="decimal" list="rates"></div>
+        <div class="field"><label for="sale-paid">Paid on <span class="hint">if paid</span></label><input type="date" id="sale-paid" name="paidOn"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="sale-withheld">Actually withheld <span class="hint">₱, if the remittance advice says</span></label><input type="text" id="sale-withheld" name="withheldPesos" inputmode="decimal" placeholder="otherwise payment × rate"></div>
+        <div class="field span2"><label for="sale-note">Note</label><input type="text" id="sale-note" name="note" maxlength="500"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save sale</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Logged sales</h3>
+    <div class="tablewrap" id="sales-table"></div>
+
+    <h3 class="sub">Import from a CSV</h3>
+    <p class="hint">Export your invoices from your billing or accounting system and bring them in here. An invoice already logged for the same customer is updated, so importing the same file twice doubles nothing. Columns, in any order: <code id="sales-columns"></code>. Dates as YYYY-MM-DD or MM/DD/YYYY.</p>
+    <div class="btnrow">
+      <input type="file" id="sales-file" accept=".csv,text/csv" aria-label="Sales CSV file">
+      <button class="btn ghost" type="button" id="sales-import">Import sales</button>
+    </div>
+    <div id="import-report"></div>
+  </section>
+
+  <!-- ───────── certificates ───────── -->
+  <section class="card panel" id="panel-certs" hidden>
+    <h2>Form 2307 certificates you have received</h2>
+    <p class="hint">Copy the figures from the certificate itself: the period it covers, the total income payment and the total tax withheld. Nothing is uploaded — note where the signed paper or the scan is kept.</p>
+    <form id="cert-form" autocomplete="off">
+      <input type="hidden" name="id" value="0">
+      <div class="row3">
+        <div class="field"><label for="cert-customer">From customer <span class="hint">the payor</span></label><select id="cert-customer" name="customerId" required></select></div>
+        <div class="field"><label for="cert-from">Period from</label><input type="date" id="cert-from" name="from" required></div>
+        <div class="field"><label for="cert-to">Period to</label><input type="date" id="cert-to" name="to" required></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="cert-base">Income payment <span class="hint">₱, total on the form</span></label><input type="text" id="cert-base" name="basePesos" inputmode="decimal" required></div>
+        <div class="field"><label for="cert-tax">Tax withheld <span class="hint">₱, total on the form</span></label><input type="text" id="cert-tax" name="taxPesos" inputmode="decimal" required></div>
+        <div class="field"><label for="cert-atc">ATC <span class="hint">as printed, optional</span></label><input type="text" id="cert-atc" name="atc" maxlength="12"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="cert-received">Received on</label><input type="date" id="cert-received" name="receivedOn" required></div>
+        <div class="field span2"><label for="cert-kept">Where it is kept <span class="hint">folder, drawer or file path</span></label><input type="text" id="cert-kept" name="whereKept" maxlength="300"></div>
+      </div>
+      <div class="field"><label for="cert-note">Note</label><input type="text" id="cert-note" name="note" maxlength="500"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save certificate</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Certificates in hand</h3>
+    <div class="tablewrap" id="certs-table"></div>
+  </section>
+
+  <!-- ───────── customers ───────── -->
+  <section class="card panel" id="panel-customers" hidden>
+    <h2>Customers that withhold from you</h2>
+    <form id="customer-form" autocomplete="off">
+      <input type="hidden" name="id" value="0">
+      <div class="row3">
+        <div class="field"><label for="customer-name">Registered name</label><input type="text" id="customer-name" name="name" required maxlength="200"></div>
+        <div class="field"><label for="customer-tin">TIN <span class="hint">optional</span></label><input type="text" id="customer-tin" name="tin" inputmode="numeric" placeholder="000-000-000-00000"></div>
+        <div class="field"><label for="customer-rate">Usual rate % <span class="hint">indicative — check current rules</span></label><input type="text" id="customer-rate" name="ratePercent" inputmode="decimal" list="rates" placeholder="2"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="customer-basis">Withholds when it</label>
+          <select id="customer-basis" name="basis">
+            <option value="invoice">books the invoice</option>
+            <option value="payment">pays the invoice</option>
+          </select></div>
+        <div class="field"><label for="customer-contact">Who to ask</label><input type="text" id="customer-contact" name="contact" maxlength="200" placeholder="Accounts Payable"></div>
+        <div class="field"><label for="customer-reach">Email or phone</label><input type="text" id="customer-reach" name="reach" maxlength="200"></div>
+      </div>
+      <div class="field"><label for="customer-note">Note</label><input type="text" id="customer-note" name="note" maxlength="500"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save customer</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+    <datalist id="rates"></datalist>
+    <p class="hint" id="rate-guide"></p>
+    <p class="note">The withholding arises when the customer pays the invoice, when it becomes payable, or when the customer books it — whichever comes first (Revenue Regulations No. 2-98, section 2.57.4). So some customers date their certificates by the invoice and others by the payment. Set whichever this customer does; if a certificate lands one quarter away from where the tool expected it, the reconciliation says so.</p>
+
+    <h3 class="sub">On file</h3>
+    <div class="tablewrap" id="customers-table"></div>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Your business and the deadlines</h2>
+    <form id="settings-form" autocomplete="off">
+      <div class="row3">
+        <div class="field"><label for="set-name">Business name</label><input type="text" id="set-name" name="businessName" maxlength="200"></div>
+        <div class="field"><label for="set-tin">Your TIN</label><input type="text" id="set-tin" name="tin" inputmode="numeric"></div>
+        <div class="field"><label for="set-sign">Letters are signed by</label><input type="text" id="set-sign" name="signOff" maxlength="200"></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="set-taxpayer">You file as</label>
+          <select id="set-taxpayer" name="taxpayer">
+            <option value="individual">Individual — sole proprietor, freelancer, professional (1701Q)</option>
+            <option value="corporation">Corporation or partnership (1702Q)</option>
+          </select></div>
+        <div class="field"><label for="set-start">Taxable year starts <span class="hint">corporations only</span></label>
+          <select id="set-start" name="fiscalStartMonth"></select></div>
+        <div class="field"><label for="set-alert">Turn urgent this many days before a return</label><input type="number" id="set-alert" name="alertDays" min="0" max="120"></div>
+      </div>
+
+      <h3 class="sub">Figures the dates are worked from <span class="basis convention">check current rules</span></h3>
+      <p class="hint">These are the defaults from the rules named beside each one. Change one when the BIR extends a deadline or the rule is amended, and every date in the tool follows.</p>
+      <div class="row3">
+        <div class="field"><label for="set-furnish">Days after quarter end for the customer to furnish the 2307 <span class="hint">RR 2-98 s. 2.58(B): 20</span></label><input type="number" id="set-furnish" name="furnishDays" min="0" max="120"></div>
+        <div class="field"><label for="set-tol">Treat differences up to ₱ as rounding <span class="hint">this tool's convention</span></label><input type="text" id="set-tol" name="tolerancePesos" inputmode="decimal"></div>
+      </div>
+      <fieldset id="individual-fields">
+        <legend>Individuals <span class="hint">Tax Code s. 74: 15 May, 15 August, 15 November; s. 51(C)(1): annual return 15 April of the next year</span></legend>
+        <div class="row4">
+          <div class="field"><label>Q1 return <span class="hint">month / day</span></label><div class="md"><input type="number" name="individualQ1.month" min="1" max="12" aria-label="Q1 return month"><input type="number" name="individualQ1.day" min="1" max="31" aria-label="Q1 return day"></div></div>
+          <div class="field"><label>Q2 return</label><div class="md"><input type="number" name="individualQ2.month" min="1" max="12" aria-label="Q2 return month"><input type="number" name="individualQ2.day" min="1" max="31" aria-label="Q2 return day"></div></div>
+          <div class="field"><label>Q3 return</label><div class="md"><input type="number" name="individualQ3.month" min="1" max="12" aria-label="Q3 return month"><input type="number" name="individualQ3.day" min="1" max="31" aria-label="Q3 return day"></div></div>
+          <div class="field"><label>Annual, next year</label><div class="md"><input type="number" name="individualAnnual.month" min="1" max="12" aria-label="Annual return month"><input type="number" name="individualAnnual.day" min="1" max="31" aria-label="Annual return day"></div></div>
+        </div>
+      </fieldset>
+      <fieldset id="corporate-fields">
+        <legend>Corporations and partnerships <span class="hint">Tax Code s. 77(B): 60 days after each quarter; annual return on the 15th day of the 4th month after year end</span></legend>
+        <div class="row3">
+          <div class="field"><label for="set-cq">Quarterly return: days after quarter end</label><input type="number" id="set-cq" name="corporateQuarterDays" min="1" max="180"></div>
+          <div class="field"><label for="set-cm">Annual return: months after year end</label><input type="number" id="set-cm" name="corporateAnnualMonths" min="1" max="12"></div>
+          <div class="field"><label for="set-cd">Annual return: day of that month</label><input type="number" id="set-cd" name="corporateAnnualDay" min="1" max="28"></div>
+        </div>
+      </fieldset>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save settings</button>
+        <button class="btn ghost" type="button" id="settings-defaults">Put the default figures back</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Take it to your accountant</h3>
+    <p class="hint">Both files follow the date and taxable year chosen at the top of the page. The certificate list is a working list for whoever prepares the return and its attachments; it is not the BIR's own alphalist file format.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="export-recon" href="api/reconciliation.csv">Download reconciliation (CSV)</a>
+      <a class="btn ghost" id="export-certs" href="api/certificates.csv">Download certificates in hand (CSV)</a>
+    </div>
+
+    <h3 class="sub">Your data</h3>
+    <p class="hint">Everything is in one file on this machine. Back it up like any other book of account. Nothing is sent anywhere.</p>
+    <pre id="data-file"></pre>
+    <div class="btnrow" id="sample-row">
+      <button class="btn ghost" type="button" id="load-sample">Load invented sample data</button>
+      <span class="hint">Only into an empty register, so it can never mix with your own records.</span>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your records stay on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

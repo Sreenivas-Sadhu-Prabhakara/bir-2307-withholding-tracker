@@ -1,0 +1,19 @@
+# the built binary
+/bir-2307-withholding-tracker
+/bir-2307-withholding-tracker.exe
+
+# the register — these are the owner's sales and tax certificates, never commit them
+*-data.json
+*-data.json.tmp-*
+2307-reconciliation.csv
+2307-certificates.csv
+
+# scratch space for local test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>BIR 2307 Withholding Tracker · Open MSME</title>
+<meta name="description" content="A free, single-binary register of the BIR Form 2307 certificates a Philippine business is owed. Log what you billed and what has arrived, reconcile them per customer and quarter, and see which tax credits are still uncertified before the 1701Q or 1702Q falls due.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> 2307 Withholding Tracker <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Finance &amp; tax · Philippines</p>
+    <h1>Find the missing BIR Form 2307 before you file</h1>
+    <p class="lede">Every corporate customer that withholds tax from your invoice owes you a certificate for it. No certificate, no tax credit — the money is simply gone at filing. This keeps a register of what you billed and what has arrived, reconciles the two per customer and per quarter, and names the certificates still missing while there is time to chase them.</p>
+    <div class="who">
+      <span class="pill">PH MSMEs, freelancers and professionals billing corporates</span>
+      <span class="pill reg">RR 2-98 ss. 2.57.4, 2.58(B), 2.58.3 · NIRC ss. 57–58, 74, 77(B)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>The problem, in one paragraph</h2>
+    <p>When a top withholding agent pays your invoice, it does not pay all of it. It deducts creditable withholding tax — commonly 1, 2, 5, 10 or 15 per cent of the income payment — remits that to the BIR against <em>your</em> TIN, and owes you a <strong>BIR Form 2307, Certificate of Creditable Tax Withheld at Source</strong>, as proof. At filing time that certificate is what turns the deduction back into a tax credit. Without it the deduction is not your money and not your credit: you were paid 98 per cent of the invoice and you are taxed on 100 per cent of it. The loss is silent, it is exactly the amount withheld, and nobody tells you about it. A business billing a handful of corporates can easily be carrying five figures of uncertified withholding and not know which customer owes which quarter.</p>
+
+    <h2>What it does</h2>
+    <p>It is a <strong>register and a reconciliation</strong>, not a scanner and not a filing service. You tell it three things — the customers that withhold from you, the invoices they withheld on, and each Form 2307 as it arrives — and it does four things with them.</p>
+
+    <p><strong>It works out what you are owed.</strong> Every sale carries an income payment net of VAT and a rate, so the tax expected on it is arithmetic: income payment × rate, rounded half up to the centavo, in whole centavos throughout. Where the remittance advice told you the exact figure deducted, you type that in instead and the tool uses it.</p>
+
+    <p><strong>It puts every peso in a quarter.</strong> Which quarter depends on <em>when the customer treats the withholding as arising</em>, and customers differ: some withhold when they book the invoice, others when they pay it. You set that per customer. An unpaid invoice to a pay-basis customer is held out of the reconciliation entirely and counted separately, because no certificate is owed for it yet.</p>
+
+    <p><strong>It reconciles, per customer and per quarter.</strong> Tax expected against tax certified, with a rounding tolerance you set. Each row comes back as <em>matched</em>, <em>missing</em>, <em>short</em>, <em>over</em> or <em>a certificate with no sale logged</em>, with a sentence saying what that means and what to do.</p>
+
+    <p><strong>It escalates against the real deadline.</strong> A shortfall is not equally urgent in every quarter. The tool places each one on the calendar: the quarter is still running; the quarter has closed and the customer is still inside its time to furnish; the customer is past that time; the return is close; the return has fallen due; the taxable year has closed. The order on screen is worst first, and the top of the page is the single figure that matters — the tax credit you are about to lose.</p>
+
+    <h3>The one piece of reasoning worth having</h3>
+    <p>A shortfall in one quarter sitting beside an equal excess in the next quarter, for the same customer, is not lost money. It is one certificate dated differently from the sale — because that customer withholds on payment and you logged it as an invoice, or the other way round. The tool looks for that pairing and says so on both rows, so you do not spend a morning chasing a certificate you already hold.</p>
+
+    <h2>Who it's for</h2>
+    <p>Philippine MSMEs, freelancers and professionals who bill corporate customers: consultants, agencies, IT and creative shops, suppliers to large retailers and manufacturers, landlords, contractors, and any sole proprietor whose clients are big enough to be withholding agents. If your invoices are paid net of 2 per cent and a sheaf of certificates turns up in a drawer each quarter, this is the tool.</p>
+    <p>It suits both kinds of filer. An <strong>individual</strong> — sole proprietor, freelancer, professional — files BIR Form 1701Q on a calendar year. A <strong>corporation or partnership</strong> files BIR Form 1702Q and may be on a fiscal year, in which case you set the month the taxable year starts and every quarter and deadline in the tool follows it.</p>
+
+    <h2>The rules it implements</h2>
+
+    <h3>The certificate, and why it is the whole point</h3>
+    <p><strong>Section 2.58.3 of Revenue Regulations No. 2-98</strong>: a claim for tax credit for creditable withholding tax is allowed only if the income payment has been declared as part of the gross income <em>and</em> the fact of withholding is established by a copy of the withholding tax statement — Form 2307 — duly issued by the payor. The certificate is not paperwork around the credit. It is the credit.</p>
+    <p>The duty to withhold and remit sits with the payor under <strong>sections 57 and 58 of the National Internal Revenue Code</strong>; the tool assumes nothing about whether a given customer is in fact required to withhold from you. It records what your customers actually do.</p>
+
+    <h3>When the customer owes you the certificate</h3>
+    <p><strong>Section 2.58(B) of Revenue Regulations No. 2-98</strong>, as amended: the payor furnishes the payee with the written statement of the tax withheld — Form 2307 — <strong>within twenty days following the close of the quarter</strong>, or, upon the payee's request, simultaneously with the income payment. The twenty days is the figure the tool works the "overdue from the customer" line from, and it is editable in the interface, because this is exactly the kind of figure a later regulation amends.</p>
+
+    <h3>Which quarter a certificate belongs to</h3>
+    <p><strong>Section 2.57.4 of Revenue Regulations No. 2-98</strong>: the obligation to withhold arises at the time the income payment is paid, becomes payable, or is accrued or recorded as an expense in the payor's books — <em>whichever comes first</em>. That is why the tool asks, per customer, whether it withholds on the invoice or on the payment, instead of guessing. It is also why the timing check above exists.</p>
+
+    <h3>The returns the credit has to reach</h3>
+    <p>These are the deadlines a missing certificate is measured against. Every one of them is a <strong>default you can change in the interface</strong>, and every date the tool shows follows your figure once you have set one.</p>
+    <ul>
+      <li><strong>Individuals — quarterly (BIR Form 1701Q).</strong> <strong>Section 74 of the Tax Code</strong>, as amended: the quarterly declarations fall on <strong>15 May, 15 August and 15 November</strong>. There is no fourth-quarter declaration; the last quarter goes into the annual return.</li>
+      <li><strong>Individuals — annual (BIR Form 1701 or 1701A).</strong> <strong>Section 51(C)(1)</strong>: on or before <strong>15 April</strong> of the following year.</li>
+      <li><strong>Corporations and partnerships — quarterly (BIR Form 1702Q).</strong> <strong>Section 77(B)</strong>: within <strong>sixty days</strong> following the close of each of the first three quarters of the taxable year.</li>
+      <li><strong>Corporations and partnerships — annual (BIR Form 1702).</strong> The final adjustment return, on the <strong>fifteenth day of the fourth month</strong> following the close of the taxable year.</li>
+    </ul>
+    <p><strong>The tool never moves a deadline forward.</strong> When one of these dates lands on a weekend or a public holiday the BIR accepts the next working day, and the Bureau extends deadlines by issuance from time to time. The tool shows the date the rule gives, so what you see is never <em>later</em> than the real deadline — the safe direction to be wrong in.</p>
+
+    <h3>Quarterly returns are cumulative — so a late certificate is not always a lost one</h3>
+    <p>The quarterly income tax return is computed on a cumulative, year-to-date basis, so the credits claimed in it are the ones supported by certificates in hand for the taxable year through that quarter. The tool reports exactly that figure per quarter, and it is why a certificate that arrives after the first-quarter deadline can normally still be claimed in a later return for the <em>same</em> taxable year — but a certificate that arrives after the annual return has fallen due means amending a filed return. The tool marks that boundary and tells you to ask your accountant; it does not tell you how to amend.</p>
+
+    <h3>The withholding rates</h3>
+    <p>The tool offers five rates met most often — 1, 2, 5, 10 and 15 per cent — as a starting point, drawn from <strong>section 2.57.2 of Revenue Regulations No. 2-98 as amended by Revenue Regulations No. 11-2018</strong>. They are offered as presets and <strong>labelled indicative</strong>: that section lists many more income payments and rates than five, the tiers for professional fees turn on a sworn declaration of gross receipts, and the rate and ATC actually printed on the certificate are what govern. Type in whatever your customer applies. The tool does not decide your rate and does not need to.</p>
+
+    <h2>What it deliberately does not do</h2>
+    <ul>
+      <li><strong>It does not read your certificates.</strong> No upload, no scanning, no OCR, no document vault. Each entry carries a note in your own words of where the signed paper or the scan is kept. A tool that holds a business's certificates is a tool that can lose them. (If reading the forms is what you want, a <a href="https://sreenivas-sadhu-prabhakara.github.io/bir-2307-scanner-withholding-matcher/">separate Open MSME tool</a> does that; this one is the register and the deadline.)</li>
+      <li><strong>It does not file anything</strong> and is connected to no BIR system. It is not eBIRForms, not eFPS, and it does not produce the BIR's alphalist file format. The certificates export is a working list for whoever prepares your return and its attachments.</li>
+      <li><strong>It does not compute your income tax.</strong> It tracks one line of the return — the creditable withholding tax credit — and the certificates behind it.</li>
+      <li><strong>It does not know your VAT.</strong> You enter the income payment net of VAT, which is the figure the withholding is worked on, because that is the figure your customer used.</li>
+      <li><strong>It does not decide whether a customer should be withholding from you.</strong> That turns on what you sell and whether the customer is a designated withholding agent. It records what happens.</li>
+    </ul>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o bir-2307-withholding-tracker .
+./bir-2307-withholding-tracker
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./bir-2307-withholding-tracker -addr 127.0.0.1:8215 -data ~/withholding.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>On an empty register, <strong>Deadlines &amp; data</strong> offers to load invented sample data — three customers, a handful of invoices and three certificates, arranged so the reconciliation has a fully certified quarter, a silent customer, a partly certified one and an unpaid invoice that is not expected yet. Every name is marked <em>Sample</em>; no company is real, and the sample only loads into an empty register so it can never mix with your own records.</p>
+
+    <h2>Getting your invoices in</h2>
+    <p>Typing invoices twice is how a register dies. Export them from your billing or accounting system and import the CSV: columns in any order, named <code>customer_tin</code>, <code>customer</code>, <code>invoice</code>, <code>invoice_date</code>, <code>paid_on</code>, <code>base</code>, <code>rate_percent</code>, <code>withheld</code>, <code>note</code>. Dates as <code>YYYY-MM-DD</code> or <code>MM/DD/YYYY</code> as Form 2307 prints them. A customer is matched by TIN first, then by name, and created when neither is known. An invoice already logged for the same customer is updated rather than duplicated, so importing the same file twice doubles nothing. A row that cannot be read is reported with its line number and skipped; the rest still go in.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your customers, your sales, your certificates and your settings, written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. Back it up by copying that one file, and back it up: these are books of account.</p>
+    <p>Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font, and no connection to any BIR system.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>One figure at the top</h3>
+        <p>The tax already withheld from you, in quarters that have closed, that no certificate covers. That is the cash at risk. Everything else on the page explains it.</p>
+      </div>
+      <div class="feat">
+        <h3>Reconciliation per customer and quarter</h3>
+        <p>Expected against certified, with a rounding tolerance you set, classified as matched, missing, short, over or unexpected — each with a plain sentence saying what to do about it.</p>
+      </div>
+      <div class="feat">
+        <h3>Invoice basis or payment basis</h3>
+        <p>Set per customer, because section 2.57.4 lets the obligation arise at either point. Unpaid invoices to pay-basis customers are held out of the reconciliation and counted separately.</p>
+      </div>
+      <div class="feat">
+        <h3>Timing, not loss</h3>
+        <p>A shortfall beside an equal excess in the neighbouring quarter for the same customer is flagged as one certificate dated differently — not as money gone.</p>
+      </div>
+      <div class="feat">
+        <h3>Six urgency tiers</h3>
+        <p>Quarter open, due from customer, overdue from customer, return close, return passed, taxable year closed. Sorted worst first, measured against your own filing calendar.</p>
+      </div>
+      <div class="feat">
+        <h3>A chase letter per customer</h3>
+        <p>Every uncertified quarter for one customer, with the invoices, the amounts and the next return date, written out ready to paste into an email — stating only what is in your register.</p>
+      </div>
+      <div class="feat">
+        <h3>Cumulative credit per quarter</h3>
+        <p>The credit your certificates in hand support in each quarterly return, built up from the start of your taxable year — which is the figure the return actually asks for.</p>
+      </div>
+      <div class="feat">
+        <h3>Calendar or fiscal year</h3>
+        <p>Set the month your taxable year starts and every quarter, label and deadline follows. Individuals are held to the calendar year, as the Code has it.</p>
+      </div>
+      <div class="feat">
+        <h3>CSV in and out</h3>
+        <p>Invoices in from your billing system; the reconciliation and the certificates in hand out, for your accountant. Exports are written so a spreadsheet cannot run a name as a formula.</p>
+      </div>
+    </div>
+
+    <h2>Figures, and where we stopped short</h2>
+    <details class="assumptions">
+      <summary>Every figure, and what it is based on</summary>
+      <p><strong>Twenty days for the customer to furnish the certificate.</strong> Section 2.58(B) of Revenue Regulations No. 2-98, as amended. Editable.</p>
+      <p><strong>15 May, 15 August, 15 November; 15 April.</strong> Sections 74 and 51(C)(1) of the Tax Code, as amended, for individuals. Editable.</p>
+      <p><strong>Sixty days after the quarter; the fifteenth day of the fourth month after year end.</strong> Section 77(B) of the Tax Code, for corporations and partnerships. Editable.</p>
+      <p><strong>Rates of 1, 2, 5, 10 and 15 per cent.</strong> Indicative presets from section 2.57.2 of Revenue Regulations No. 2-98 as amended by Revenue Regulations No. 11-2018. The section lists many more rates and the tiers for professional fees turn on a sworn declaration of gross receipts, so <strong>check current rules</strong> and use the rate your customer actually applied.</p>
+      <p><strong>A fourteen-day alert window before a return.</strong> This tool's own convention, not a rule. Editable.</p>
+      <p><strong>A ₱1.00 rounding tolerance.</strong> This tool's own convention, not a rule. Certificates frequently differ from an invoice-by-invoice computation by a few centavos; this stops that from reading as a missing certificate. Editable.</p>
+      <p><strong>No weekend or holiday shifting.</strong> Deliberate. The BIR accepts the next working day when a deadline falls on a weekend or holiday, and extends deadlines by issuance; the tool shows the date the rule gives, which is never later than the real one.</p>
+      <p><strong>No ATC table.</strong> The tool records the ATC printed on your certificate as free text and does not validate it against a list, because that list is long, it changes, and getting it wrong would be worse than not having it.</p>
+      <p><strong>No penalty or interest arithmetic.</strong> A missing certificate is a lost credit, not a penalty, and the consequences of claiming a credit you cannot support are a matter for your accountant.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This reconciles what you typed in and nothing else.</strong> A sale you did not log cannot show as missing, a date typed wrongly stays wrong, and a certificate entered under the wrong quarter will read as both a shortfall and an excess. The register is only as good as what goes into it.</p>
+      <p>This is a planning and bookkeeping aid. It is not tax advice, it is not a filing service, it submits nothing on your behalf, and it is connected to no BIR system. Rates, thresholds and deadlines are amended; every figure here is a default you can change, labelled with the rule it came from. Confirm your filing dates, your rates and your treatment of any late certificate with your accountant or your revenue district office before you act on anything here.</p>
+    </div>
+
+    <h2>Part of Open MSME</h2>
+    <p>Open MSME is a set of free, open-source, single-purpose tools for micro and small businesses in India and the Philippines. Every one of them runs on your own machine, stores its data in a plain file you own, and makes no network call.</p>
+    <pre>All tools:  https://sreenivas-sadhu-prabhakara.github.io/openmsme/
+This tool:  https://github.com/Sreenivas-Sadhu-Prabhakara/bir-2307-withholding-tracker</pre>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
