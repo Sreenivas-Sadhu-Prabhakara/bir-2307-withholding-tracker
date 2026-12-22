@@ -66,10 +66,10 @@
 
     <h3 class="sub">By quarter</h3>
     <p class="hint">Quarterly returns are cumulative, so "certified this year" is the credit your certificates support in that quarter's return.</p>
-    <div class="tablewrap" id="periods"></div>
+    <div tabindex="0" class="tablewrap" id="periods"></div>
 
     <h3 class="sub">By customer and quarter, most pressing first</h3>
-    <div class="tablewrap" id="rows"></div>
+    <div tabindex="0" class="tablewrap" id="rows"></div>
     <p class="hint" id="pending"></p>
 
     <p class="note">This reconciles what you typed in and nothing else. A sale you did not log cannot show as missing, and a date typed wrongly stays wrong. Filing dates are the ones the rules give; when one lands on a weekend or holiday the BIR accepts the next working day, and the BIR sometimes extends a deadline — so the date here is never later than the real one. Confirm with your accountant before you file.</p>
@@ -109,7 +109,7 @@
     </form>
 
     <h3 class="sub">Logged sales</h3>
-    <div class="tablewrap" id="sales-table"></div>
+    <div tabindex="0" class="tablewrap" id="sales-table"></div>
 
     <h3 class="sub">Import from a CSV</h3>
     <p class="hint">Export your invoices from your billing or accounting system and bring them in here. An invoice already logged for the same customer is updated, so importing the same file twice doubles nothing. Columns, in any order: <code id="sales-columns"></code>. Dates as YYYY-MM-DD or MM/DD/YYYY.</p>
@@ -148,7 +148,7 @@
     </form>
 
     <h3 class="sub">Certificates in hand</h3>
-    <div class="tablewrap" id="certs-table"></div>
+    <div tabindex="0" class="tablewrap" id="certs-table"></div>
   </section>
 
   <!-- ───────── customers ───────── -->
@@ -181,7 +181,7 @@
     <p class="note">The withholding arises when the customer pays the invoice, when it becomes payable, or when the customer books it — whichever comes first (Revenue Regulations No. 2-98, section 2.57.4). So some customers date their certificates by the invoice and others by the payment. Set whichever this customer does; if a certificate lands one quarter away from where the tool expected it, the reconciliation says so.</p>
 
     <h3 class="sub">On file</h3>
-    <div class="tablewrap" id="customers-table"></div>
+    <div tabindex="0" class="tablewrap" id="customers-table"></div>
   </section>
 
   <!-- ───────── settings ───────── -->
@@ -242,7 +242,7 @@
 
     <h3 class="sub">Your data</h3>
     <p class="hint">Everything is in one file on this machine. Back it up like any other book of account. Nothing is sent anywhere.</p>
-    <pre id="data-file"></pre>
+    <pre tabindex="0" id="data-file"></pre>
     <div class="btnrow" id="sample-row">
       <button class="btn ghost" type="button" id="load-sample">Load invented sample data</button>
       <span class="hint">Only into an empty register, so it can never mix with your own records.</span>
