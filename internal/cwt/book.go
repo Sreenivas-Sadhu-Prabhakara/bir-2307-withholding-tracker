@@ -75,15 +75,26 @@ func (s Sale) Expected() Centavos {
 // WithheldDate is the day the withholding is taken to have arisen, or the
 // zero Date when it has not arisen yet. The invoice date picks the rule: before
 // PayableRuleFrom the customer's basis decides; from then on the invoice date
-// does, or an earlier payment (an advance the customer booked first).
+// does, or an earlier payment (an advance the customer booked first), whatever
+// the customer's basis.
 func (s Sale) WithheldDate(basis Basis) Date {
-	if basis != BasisPayment {
+	if s.PaidAhead() {
+		return s.PaidOn
+	}
+	if s.InvoiceDate >= PayableRuleFrom {
 		return s.InvoiceDate
 	}
-	if s.InvoiceDate < PayableRuleFrom || (!s.PaidOn.Zero() && s.PaidOn < s.InvoiceDate) {
+	if basis == BasisPayment {
 		return s.PaidOn
 	}
 	return s.InvoiceDate
+}
+
+// PaidAhead is true for an invoice dated from PayableRuleFrom that was paid
+// before it was issued: the customer booked the advance when it paid it, so
+// the payment dates the withholding.
+func (s Sale) PaidAhead() bool {
+	return s.InvoiceDate >= PayableRuleFrom && !s.PaidOn.Zero() && s.PaidOn < s.InvoiceDate
 }
 
 // LawDated is true when the customer is set to withhold on payment but the

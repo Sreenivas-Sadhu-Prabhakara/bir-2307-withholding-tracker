@@ -579,6 +579,28 @@ func TestFromTheEOPTRuleTheInvoiceQuarterGovernsEvenForAPayBasisCustomer(t *test
 	}
 }
 
+// Review fix: from 27 April 2024 an advance the customer paid before the
+// invoice is dated by the payment for every customer, not only for one set to
+// withhold on payment, because the law and not the setting dates it. Invoices
+// before that day keep the customer's basis.
+func TestFromTheEOPTRuleAnAdvanceIsDatedByPaymentWhateverTheBasis(t *testing.T) {
+	b, a, _ := book(t)
+	sale(t, b, Sale{CustomerID: a, Invoice: "SI-0102", InvoiceDate: "2024-10-02", PaidOn: "2024-09-20", Base: 5000000, Rate: 200})
+	r := only(t, b.Reconcile("2025-01-10", 2024))
+	if r.PeriodKey != "2024-Q3" || r.ExpectedTax != 100000 || r.Invoices[0].Date != "2024-09-20" {
+		t.Errorf("an advance to an invoice-basis customer: %+v", r)
+	}
+	if v := b.SaleViews()[0]; !v.PaidAhead || v.PeriodKey != "2024-Q3" {
+		t.Errorf("the sale view does not say the payment dated it: %+v", v)
+	}
+
+	old, _, _ := book(t)
+	sale(t, old, Sale{CustomerID: a, Invoice: "SI-0050", InvoiceDate: "2024-04-26", PaidOn: "2024-03-20", Base: 5000000, Rate: 200})
+	if r := only(t, old.Reconcile("2025-01-10", 2024)); r.PeriodKey != "2024-Q2" {
+		t.Errorf("an invoice before the rule keeps the customer's basis: %+v", r)
+	}
+}
+
 func TestATimingDifferenceIsNamedAsOne(t *testing.T) {
 	b, a, _ := book(t)
 	// Billed late in Q1; the customer booked it in April and certified it in Q2.

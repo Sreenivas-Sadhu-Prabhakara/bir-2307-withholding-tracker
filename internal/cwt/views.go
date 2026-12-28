@@ -19,6 +19,8 @@ type SaleView struct {
 	// LawDated is true when the customer is set to withhold on payment but the
 	// invoice is dated from PayableRuleFrom, so its quarter follows the law.
 	LawDated bool `json:"lawDated"`
+	// PaidAhead is true when an advance paid before the invoice dates it.
+	PaidAhead bool `json:"paidAhead"`
 }
 
 // CertificateView is a certificate with the quarter it counts towards.
@@ -35,7 +37,7 @@ func (b *Book) SaleViews() []SaleView {
 	out := make([]SaleView, 0, len(b.Sales))
 	for _, s := range b.Sales {
 		c, _ := b.Customer(s.CustomerID)
-		v := SaleView{Sale: s, Customer: c.Name, Expected: s.Expected(), LawDated: s.LawDated(c.Basis)}
+		v := SaleView{Sale: s, Customer: c.Name, Expected: s.Expected(), LawDated: s.LawDated(c.Basis), PaidAhead: s.PaidAhead()}
 		if on := s.WithheldDate(c.Basis); on.Zero() {
 			v.Pending = true
 		} else {

@@ -521,7 +521,8 @@
       cell(tr, null, s.customer);
       var quarter = cell(tr, null, s.pending ? "not yet expected" : s.periodLabel);
       if (s.pending) quarter.appendChild(el("span", "sub2", "this customer withholds on payment"));
-      if (s.lawDated) quarter.appendChild(el("span", "sub2", "by the invoice, the rule since " + state.payableRuleFrom + ", not this customer's payment setting"));
+      if (s.paidAhead) quarter.appendChild(el("span", "sub2", "paid before the invoice, so dated by the payment: the rule since " + state.payableRuleFrom));
+      else if (s.lawDated) quarter.appendChild(el("span", "sub2", "by the invoice, the rule since " + state.payableRuleFrom + ", not this customer's payment setting"));
       cell(tr, "num", pesos(s.base));
       cell(tr, "num", percent(s.rate));
       var tax = cell(tr, "num", pesos(s.expected));
