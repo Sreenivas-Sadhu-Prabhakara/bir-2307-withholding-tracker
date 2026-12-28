@@ -7,20 +7,32 @@ import (
 )
 
 // Basis is when a customer treats the withholding as arising, which decides
-// the quarter its certificate will be dated in. Revenue Regulations No. 2-98,
-// section 2.57.4, has the obligation arise when the income payment is paid,
-// becomes payable or is accrued in the payor's books, whichever comes first —
-// so in practice some customers withhold when they book the invoice and others
-// when they pay it.
+// the quarter its certificate will be dated in for invoices dated before
+// PayableRuleFrom. Under Revenue Regulations No. 2-98, section 2.57.4 as it
+// then read, the obligation arose when the income payment was paid, became
+// payable or was accrued in the payor's books, whichever came first — so in
+// practice some customers withheld when they booked the invoice and others
+// when they paid it.
 type Basis string
 
 const (
 	// BasisInvoice expects the certificate in the quarter of the invoice date.
 	BasisInvoice Basis = "invoice"
 	// BasisPayment expects it in the quarter the invoice was paid; an unpaid
-	// invoice is not expected yet.
+	// invoice is not expected yet. It governs invoices dated before
+	// PayableRuleFrom only.
 	BasisPayment Basis = "payment"
 )
+
+// PayableRuleFrom is the first invoice date judged under the rule of the Ease
+// of Paying Taxes Act: Tax Code s. 58(C) as amended by RA 11976, and RR 2-98
+// s. 2.57.4 as amended by RR 4-2024, in effect from 27 April 2024. The duty to
+// withhold arises when the income becomes payable: when the payor accrues or
+// records it in its books, or when the seller issues the invoice, whichever
+// comes first — not when the payor pays.
+// Source: https://lawphil.net/statutes/repacts/ra2024/ra_11976_2024.html (s. 9);
+// RR 4-2024 as quoted by KPMG Philippines, April 2024.
+const PayableRuleFrom Date = "2024-04-27"
 
 // Customer is a withholding agent: a client that deducts tax from what it pays
 // and owes a Form 2307 for it.
@@ -60,13 +72,25 @@ func (s Sale) Expected() Centavos {
 	return TaxOn(s.Base, s.Rate)
 }
 
-// WithheldDate is the day the withholding is taken to have arisen under the
-// customer's basis, or the zero Date when it has not arisen yet.
+// WithheldDate is the day the withholding is taken to have arisen, or the
+// zero Date when it has not arisen yet. The invoice date picks the rule: before
+// PayableRuleFrom the customer's basis decides; from then on the invoice date
+// does, or an earlier payment (an advance the customer booked first).
 func (s Sale) WithheldDate(basis Basis) Date {
-	if basis == BasisPayment {
+	if basis != BasisPayment {
+		return s.InvoiceDate
+	}
+	if s.InvoiceDate < PayableRuleFrom || (!s.PaidOn.Zero() && s.PaidOn < s.InvoiceDate) {
 		return s.PaidOn
 	}
 	return s.InvoiceDate
+}
+
+// LawDated is true when the customer is set to withhold on payment but the
+// invoice falls under the rule from PayableRuleFrom, so the law and not the
+// setting dates it.
+func (s Sale) LawDated(basis Basis) bool {
+	return basis == BasisPayment && s.InvoiceDate >= PayableRuleFrom
 }
 
 // Certificate is one BIR Form 2307 received from a customer.

@@ -314,13 +314,19 @@
 
   function drawPending(rec) {
     var host = byId("pending");
-    var p = rec.pending;
-    if (!p.sales) { host.textContent = ""; host.hidden = true; return; }
-    host.hidden = false;
-    host.textContent = p.sales + (p.sales === 1 ? " sale is" : " sales are")
+    var p = rec.pending, law = rec.lawDated;
+    var say = [];
+    if (p.sales) say.push(p.sales + (p.sales === 1 ? " sale is" : " sales are")
       + " left out of the reconciliation: " + pesos(p.tax)
-      + " of withholding on invoices that a pay-basis customer has not paid yet, so no certificate is owed for them. "
-      + "Fill in “Paid on” once the payment lands.";
+      + " of withholding on invoices dated before " + law.from + " that a pay-basis customer has not paid yet; under the rule for those dates no certificate is owed until payment. "
+      + "Fill in “Paid on” once the payment lands.");
+    if (law.sales) say.push(law.sales + (law.sales === 1 ? " invoice" : " invoices") + " dated from " + law.from
+      + " (" + pesos(law.tax) + " of withholding) " + (law.sales === 1 ? "is" : "are") + " to " + law.customers.join(", ")
+      + ", set to withhold when " + (law.customers.length === 1 ? "it pays" : "they pay")
+      + ". From that date the law has the customer withhold when it books your bill or you issue the invoice, whichever comes first, so the tool expects the 2307 in the invoice quarter, paid or not. "
+      + "If the customer dates its certificate by payment, ask it for one covering the invoice quarter.");
+    host.textContent = say.join(" ");
+    host.hidden = !say.length;
   }
 
   function loadRecon() {
@@ -438,7 +444,8 @@
       cell(tr, null, c.name);
       cell(tr, "mono", c.tin || "—");
       cell(tr, "num", percent(c.defaultRate));
-      cell(tr, null, c.basis === "payment" ? "pays the invoice" : "books the invoice");
+      var basis = cell(tr, null, c.basis === "payment" ? "pays the invoice" : "books the invoice");
+      if (c.basis === "payment") basis.appendChild(el("span", "sub2", "decides invoices dated before " + state.payableRuleFrom + " only"));
       var reach = cell(tr, null, c.contact || "—");
       if (c.reach) reach.appendChild(el("span", "sub2", c.reach));
       cell(tr, "say", c.note || "");
@@ -514,6 +521,7 @@
       cell(tr, null, s.customer);
       var quarter = cell(tr, null, s.pending ? "not yet expected" : s.periodLabel);
       if (s.pending) quarter.appendChild(el("span", "sub2", "this customer withholds on payment"));
+      if (s.lawDated) quarter.appendChild(el("span", "sub2", "by the invoice, the rule since " + state.payableRuleFrom + ", not this customer's payment setting"));
       cell(tr, "num", pesos(s.base));
       cell(tr, "num", percent(s.rate));
       var tax = cell(tr, "num", pesos(s.expected));
@@ -795,6 +803,8 @@
   function drawState(fresh) {
     state = fresh;
     byId("data-file").textContent = fresh.dataFile;
+    document.querySelectorAll(".rule-from").forEach(function (n) { n.textContent = fresh.payableRuleFrom; });
+    byId("customer-basis").options[1].textContent = "pays the invoice (decides invoices dated before " + fresh.payableRuleFrom + " only)";
     byId("sales-columns").textContent = fresh.salesColumns.join(", ");
     byId("sample-row").hidden = !!(fresh.customers.length || fresh.sales.length || fresh.certificates.length);
     drawCustomerSelects();

@@ -122,11 +122,22 @@ type Totals struct {
 	Chase Centavos `json:"chase"`
 }
 
-// Pending counts sales to pay-basis customers that have not been paid, so no
-// withholding is expected yet.
+// Pending counts sales to pay-basis customers, invoiced before
+// PayableRuleFrom, that have not been paid, so no withholding is expected yet.
 type Pending struct {
 	Sales int      `json:"sales"`
 	Tax   Centavos `json:"tax"`
+}
+
+// LawDatedSales counts invoices from PayableRuleFrom to customers set to
+// withhold on payment: they are expected in the invoice quarter whatever the
+// setting, and the user is told so rather than having the setting overruled
+// without a word.
+type LawDatedSales struct {
+	From      Date     `json:"from"`
+	Sales     int      `json:"sales"`
+	Tax       Centavos `json:"tax"`
+	Customers []string `json:"customers"`
 }
 
 // Reconciliation is the answer to "what is missing?" on a given day.
@@ -139,6 +150,8 @@ type Reconciliation struct {
 	Alerts  []Alert         `json:"alerts"`
 	Totals  Totals          `json:"totals"`
 	Pending Pending         `json:"pending"`
+	// LawDated is not limited to the year in view, like Pending.
+	LawDated LawDatedSales `json:"lawDated"`
 }
 
 type rowKey struct {
@@ -152,7 +165,9 @@ type rowKey struct {
 func (b *Book) Reconcile(asOf Date, year int) Reconciliation {
 	s := b.Settings
 	start := s.StartMonth()
-	out := Reconciliation{AsOf: asOf, Year: year, Years: []int{}, Periods: []PeriodSummary{}, Rows: []Row{}, Alerts: []Alert{}}
+	out := Reconciliation{AsOf: asOf, Year: year, Years: []int{}, Periods: []PeriodSummary{}, Rows: []Row{}, Alerts: []Alert{},
+		LawDated: LawDatedSales{From: PayableRuleFrom, Customers: []string{}}}
+	named := map[int]bool{}
 
 	rows := map[rowKey]*Row{}
 	row := func(c Customer, p Period) *Row {
@@ -175,6 +190,14 @@ func (b *Book) Reconcile(asOf Date, year int) Reconciliation {
 		tax := sale.Expected()
 		if !ok || tax == 0 {
 			continue // nothing was withheld, so no certificate is owed
+		}
+		if sale.LawDated(c.Basis) {
+			out.LawDated.Sales++
+			out.LawDated.Tax += tax
+			if !named[c.ID] {
+				named[c.ID] = true
+				out.LawDated.Customers = append(out.LawDated.Customers, c.Name)
+			}
 		}
 		on := sale.WithheldDate(c.Basis)
 		if on.Zero() {
@@ -379,7 +402,7 @@ func advice(r Row) string {
 		out += fmt.Sprintf("The annual return for this taxable year fell due on %s. Claiming this credit now would normally mean amending a filed return; ask your accountant.", r.AnnualDue)
 	}
 	if r.TimingWith != "" {
-		out += fmt.Sprintf(" The opposite difference sits in %s for this customer, so this is probably timing: the customer dated its withholding in a different quarter from the one expected here. Check whether it withholds on the invoice or on payment.", r.TimingWith)
+		out += fmt.Sprintf(" The opposite difference sits in %s for this customer, so this is probably timing: the customer dated its withholding in a different quarter from the one expected here. Check whether it withholds on the invoice or on payment; for invoices dated from %s the law puts the certificate in the quarter the customer booked your bill or you issued the invoice, whichever came first, not the quarter it paid.", r.TimingWith, PayableRuleFrom)
 	}
 	return out
 }

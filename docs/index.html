@@ -30,7 +30,7 @@
     <p class="lede">Every corporate customer that withholds tax from your invoice owes you a certificate for it. No certificate, no tax credit — the money is simply gone at filing. This keeps a register of what you billed and what has arrived, reconciles the two per customer and per quarter, and names the certificates still missing while there is time to chase them.</p>
     <div class="who">
       <span class="pill">PH MSMEs, freelancers and professionals billing corporates</span>
-      <span class="pill reg">RR 2-98 ss. 2.57.4, 2.58(B), 2.58.3 · NIRC ss. 57–58, 74, 77(B)</span>
+      <span class="pill reg">RR 2-98 ss. 2.57.4 (as amended by RR 4-2024), 2.58(B), 2.58.3 · NIRC ss. 57–58 (as amended by RA 11976), 74, 77(B)</span>
       <span class="pill">One binary, runs on your own machine</span>
     </div>
   </section>
@@ -45,7 +45,7 @@
 
     <p><strong>It works out what you are owed.</strong> Every sale carries an income payment net of VAT and a rate, so the tax expected on it is arithmetic: income payment × rate, rounded half up to the centavo, in whole centavos throughout. Where the remittance advice told you the exact figure deducted, you type that in instead and the tool uses it.</p>
 
-    <p><strong>It puts every peso in a quarter.</strong> Which quarter depends on <em>when the customer treats the withholding as arising</em>, and customers differ: some withhold when they book the invoice, others when they pay it. You set that per customer. An unpaid invoice to a pay-basis customer is held out of the reconciliation entirely and counted separately, because no certificate is owed for it yet.</p>
+    <p><strong>It puts every peso in a quarter.</strong> For invoices dated from 27 April 2024 that is the invoice quarter, paid or not (an advance paid before the invoice counts where it was paid), because the law now has the customer withhold when it books your bill or you issue the invoice, whichever comes first. For earlier invoices it depends on <em>when the customer treated the withholding as arising</em>, and customers differed: some withheld when they booked the invoice, others when they paid it. You set that per customer. An unpaid invoice dated before 27 April 2024 to a pay-basis customer is held out of the reconciliation and counted separately. A customer set to withhold on payment that has invoices from 27 April 2024 gets a notice saying the law, not the setting, now dates them.</p>
 
     <p><strong>It reconciles, per customer and per quarter.</strong> Tax expected against tax certified, with a rounding tolerance you set. Each row comes back as <em>matched</em>, <em>missing</em>, <em>short</em>, <em>over</em> or <em>a certificate with no sale logged</em>, with a sentence saying what that means and what to do.</p>
 
@@ -68,7 +68,8 @@
     <p><strong>Section 2.58(B) of Revenue Regulations No. 2-98</strong>, as amended: the payor furnishes the payee with the written statement of the tax withheld — Form 2307 — <strong>within twenty days following the close of the quarter</strong>, or, upon the payee's request, simultaneously with the income payment. The twenty days is the figure the tool works the "overdue from the customer" line from, and it is editable in the interface, because this is exactly the kind of figure a later regulation amends.</p>
 
     <h3>Which quarter a certificate belongs to</h3>
-    <p><strong>Section 2.57.4 of Revenue Regulations No. 2-98</strong>: the obligation to withhold arises at the time the income payment is paid, becomes payable, or is accrued or recorded as an expense in the payor's books — <em>whichever comes first</em>. That is why the tool asks, per customer, whether it withholds on the invoice or on the payment, instead of guessing. It is also why the timing check above exists.</p>
+    <p><strong>Section 58(C) of the National Internal Revenue Code, as amended by the Ease of Paying Taxes Act (RA 11976)</strong>, and <strong>section 2.57.4 of Revenue Regulations No. 2-98 as amended by RR 4-2024</strong>: from 27 April 2024 the obligation to withhold arises when the income becomes payable — when the payor accrues or records it as an expense or asset in its books, or when the seller issues the sales invoice or other adequate document, <em>whichever comes first</em>. Payment is no longer a trigger. So for invoices from that date the tool expects the certificate in the invoice quarter, whatever the customer says it does; a customer that withholds only when it pays is not following the rule.</p>
+    <p>Before 27 April 2024, section 2.57.4 had the obligation arise when the income payment was paid, became payable, or was accrued or recorded in the payor's books, whichever came first. That is why the tool still asks, per customer, whether it withheld on the invoice or on the payment, and uses that answer for invoices dated before that day. It is also why the timing check above exists.</p>
 
     <h3>The returns the credit has to reach</h3>
     <p>These are the deadlines a missing certificate is measured against. Every one of them is a <strong>default you can change in the interface</strong>, and every date the tool shows follows your figure once you have set one.</p>
@@ -110,7 +111,7 @@ go run .
 # run the tests
 go test ./...</pre>
     <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
-    <p>On an empty register, <strong>Deadlines &amp; data</strong> offers to load invented sample data — three customers, a handful of invoices and three certificates, arranged so the reconciliation has a fully certified quarter, a silent customer, a partly certified one and an unpaid invoice that is not expected yet. Every name is marked <em>Sample</em>; no company is real, and the sample only loads into an empty register so it can never mix with your own records.</p>
+    <p>On an empty register, <strong>Deadlines &amp; data</strong> offers to load invented sample data — three customers, a handful of invoices and three certificates, arranged so the reconciliation has a fully certified quarter, a silent customer, a partly certified one, and a customer set to withhold on payment whose invoices the law now dates by the invoice (so it shows the notice). Every name is marked <em>Sample</em>; no company is real, and the sample only loads into an empty register so it can never mix with your own records.</p>
 
     <h2>Getting your invoices in</h2>
     <p>Typing invoices twice is how a register dies. Export them from your billing or accounting system and import the CSV: columns in any order, named <code>customer_tin</code>, <code>customer</code>, <code>invoice</code>, <code>invoice_date</code>, <code>paid_on</code>, <code>base</code>, <code>rate_percent</code>, <code>withheld</code>, <code>note</code>. Dates as <code>YYYY-MM-DD</code> or <code>MM/DD/YYYY</code> as Form 2307 prints them. A customer is matched by TIN first, then by name, and created when neither is known. An invoice already logged for the same customer is updated rather than duplicated, so importing the same file twice doubles nothing. A row that cannot be read is reported with its line number and skipped; the rest still go in.</p>
@@ -131,7 +132,7 @@ go test ./...</pre>
       </div>
       <div class="feat">
         <h3>Invoice basis or payment basis</h3>
-        <p>Set per customer, because section 2.57.4 lets the obligation arise at either point. Unpaid invoices to pay-basis customers are held out of the reconciliation and counted separately.</p>
+        <p>Set per customer for invoices dated before 27 April 2024, when section 2.57.4 let the obligation arise at either point. From that date the invoice quarter governs, and a pay-basis customer is flagged instead.</p>
       </div>
       <div class="feat">
         <h3>Timing, not loss</h3>

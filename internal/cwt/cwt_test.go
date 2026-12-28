@@ -511,26 +511,71 @@ func TestTheStatedWithheldAmountOverridesTheRate(t *testing.T) {
 	only(t, b.Reconcile("2026-07-25", 0))
 }
 
-func TestACustomerWhoWithholdsOnPaymentIsExpectedInTheQuarterItPays(t *testing.T) {
+// Before 27 April 2024 a customer that withheld on payment dated the
+// certificate by the payment.
+func TestBeforeTheEOPTRuleAPayBasisCustomerIsExpectedInTheQuarterItPays(t *testing.T) {
 	b, _, p := book(t)
-	unpaid := sale(t, b, Sale{CustomerID: p, Invoice: "INV-9", InvoiceDate: "2026-03-20", Base: 10000000, Rate: 100})
+	// 26 April 2024 is the last invoice date under the old rule.
+	unpaid := sale(t, b, Sale{CustomerID: p, Invoice: "INV-9", InvoiceDate: "2024-04-26", Base: 10000000, Rate: 100})
 
-	rec := b.Reconcile("2026-04-25", 0)
-	if len(rec.Rows) != 0 || rec.Pending.Sales != 1 || rec.Pending.Tax != 100000 {
-		t.Fatalf("an unpaid invoice: rows %+v pending %+v", rec.Rows, rec.Pending)
+	rec := b.Reconcile("2024-07-25", 0)
+	if len(rec.Rows) != 0 || rec.Pending.Sales != 1 || rec.Pending.Tax != 100000 || rec.LawDated.Sales != 0 {
+		t.Fatalf("an unpaid invoice: rows %+v pending %+v law-dated %+v", rec.Rows, rec.Pending, rec.LawDated)
 	}
-	if v := b.SaleViews()[0]; !v.Pending || v.PeriodKey != "" || v.Expected != 100000 {
+	if v := b.SaleViews()[0]; !v.Pending || v.LawDated || v.PeriodKey != "" || v.Expected != 100000 {
 		t.Errorf("sale view %+v", v)
 	}
 
-	unpaid.PaidOn = "2026-04-18" // billed in Q1, paid in Q2
+	unpaid.PaidOn = "2024-07-18" // billed in Q2, paid in Q3
 	sale(t, b, unpaid)
-	r := only(t, b.Reconcile("2026-04-25", 0))
-	if r.PeriodKey != "2026-Q2" || r.Urgency != Open || r.Invoices[0].Date != "2026-04-18" {
+	r := only(t, b.Reconcile("2024-07-25", 0))
+	if r.PeriodKey != "2024-Q3" || r.Urgency != Open || r.Invoices[0].Date != "2024-07-18" {
 		t.Errorf("a paid invoice: %+v", r)
 	}
-	if v := b.SaleViews()[0]; v.Pending || v.PeriodKey != "2026-Q2" {
+	if v := b.SaleViews()[0]; v.Pending || v.PeriodKey != "2024-Q3" {
 		t.Errorf("sale view %+v", v)
+	}
+}
+
+// From 27 April 2024 the duty arises when the income becomes payable (Tax Code
+// s. 58(C) as amended by RA 11976), so an unpaid invoice is expected in its
+// own quarter even from a customer set to withhold on payment — and the user is
+// told that the setting no longer decides.
+func TestFromTheEOPTRuleTheInvoiceQuarterGovernsEvenForAPayBasisCustomer(t *testing.T) {
+	b, _, p := book(t)
+	unpaid := sale(t, b, Sale{CustomerID: p, Invoice: "INV-9", InvoiceDate: "2024-04-27", Base: 10000000, Rate: 100})
+
+	rec := b.Reconcile("2024-08-25", 0)
+	r := only(t, rec)
+	if rec.Pending.Sales != 0 || r.PeriodKey != "2024-Q2" || r.Match != Missing || r.Shortfall != 100000 || r.Urgency == Open {
+		t.Fatalf("an unpaid invoice under the new rule: row %+v pending %+v", r, rec.Pending)
+	}
+	if rec.Totals.Chase != 100000 {
+		t.Errorf("the uncertified tax is not chased: %+v", rec.Totals)
+	}
+	if rec.LawDated.Sales != 1 || rec.LawDated.Tax != 100000 || rec.LawDated.From != PayableRuleFrom ||
+		len(rec.LawDated.Customers) != 1 || rec.LawDated.Customers[0] != "Payday Inc" {
+		t.Errorf("the user is not told the setting was overruled: %+v", rec.LawDated)
+	}
+	if v := b.SaleViews()[0]; v.Pending || !v.LawDated || v.PeriodKey != "2024-Q2" {
+		t.Errorf("sale view %+v", v)
+	}
+
+	// Paid in the next quarter: still the invoice quarter.
+	unpaid.PaidOn = "2024-07-18"
+	sale(t, b, unpaid)
+	if r := only(t, b.Reconcile("2024-08-25", 0)); r.PeriodKey != "2024-Q2" || r.Invoices[0].Date != "2024-04-27" {
+		t.Errorf("a paid invoice under the new rule: %+v", r)
+	}
+
+	// An advance paid before the invoice is dated by the payment.
+	sale(t, b, Sale{CustomerID: p, Invoice: "INV-10", InvoiceDate: "2024-10-02", PaidOn: "2024-09-20", Base: 10000000, Rate: 100})
+	for _, r := range b.Reconcile("2024-12-01", 0).Rows {
+		for _, inv := range r.Invoices {
+			if inv.Invoice == "INV-10" && (r.PeriodKey != "2024-Q3" || inv.Date != "2024-09-20") {
+				t.Errorf("an advance: %+v", r)
+			}
+		}
 	}
 }
 
@@ -744,8 +789,8 @@ func TestSampleDataShowsEveryKindOfRow(t *testing.T) {
 		for _, r := range rec.Rows {
 			seen[r.Match] = true
 		}
-		if !seen[Matched] || !seen[Missing] || !seen[Short] || rec.Pending.Sales != 1 {
-			t.Fatalf("%s: sample shows %v, pending %+v", today, seen, rec.Pending)
+		if !seen[Matched] || !seen[Missing] || !seen[Short] || rec.Pending.Sales != 0 || rec.LawDated.Sales != 3 {
+			t.Fatalf("%s: sample shows %v, pending %+v, law-dated %+v", today, seen, rec.Pending, rec.LawDated)
 		}
 		if rec.Totals.Chase != 1088500 { // ₱10,000 silent + ₱885 part-certified
 			t.Fatalf("%s: chase total %d", today, rec.Totals.Chase)

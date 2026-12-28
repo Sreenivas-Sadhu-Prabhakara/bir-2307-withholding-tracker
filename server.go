@@ -81,6 +81,8 @@ type stateResponse struct {
 	Certificates []cwt.CertificateView `json:"certificates"`
 	RatePresets  []cwt.RatePreset      `json:"ratePresets"`
 	SalesColumns []string              `json:"salesColumns"`
+	// PayableRuleFrom lets the page name the date in one place: the Go constant.
+	PayableRuleFrom cwt.Date `json:"payableRuleFrom"`
 }
 
 func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
@@ -90,6 +92,8 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 		Defaults:     cwt.DefaultSettings(),
 		RatePresets:  cwt.RatePresets(),
 		SalesColumns: cwt.SalesColumns,
+
+		PayableRuleFrom: cwt.PayableRuleFrom,
 	}
 	s.store.Read(func(book *cwt.Book) {
 		out.Settings = book.Settings

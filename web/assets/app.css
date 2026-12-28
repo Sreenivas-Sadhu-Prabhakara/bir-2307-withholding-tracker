@@ -77,7 +77,7 @@ ul.alerts li .lvl { display: block; font-family: var(--mono); font-size: .7rem; 
 .basis { display: inline-block; font-family: var(--mono); font-size: .68rem; padding: 2px 7px;
   border-radius: 5px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-3); }
 .basis.statute { color: var(--tool-text); border-color: color-mix(in srgb, var(--tool) 35%, var(--line)); }
-.basis.convention { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+.basis.convention { color: color-mix(in srgb, var(--warn) 80%, var(--ink)); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
 
 /* boards */
 .tablewrap { overflow-x: auto; margin: 0 0 6px; }

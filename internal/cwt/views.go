@@ -12,9 +12,13 @@ type SaleView struct {
 	Expected    Centavos `json:"expected"`
 	PeriodKey   string   `json:"periodKey"`
 	PeriodLabel string   `json:"periodLabel"`
-	// Pending is true when the customer withholds on payment and the invoice
-	// is unpaid, so no certificate is expected for it yet.
+	// Pending is true when the customer withholds on payment and the invoice,
+	// dated before PayableRuleFrom, is unpaid, so no certificate is expected
+	// for it yet.
 	Pending bool `json:"pending"`
+	// LawDated is true when the customer is set to withhold on payment but the
+	// invoice is dated from PayableRuleFrom, so its quarter follows the law.
+	LawDated bool `json:"lawDated"`
 }
 
 // CertificateView is a certificate with the quarter it counts towards.
@@ -31,7 +35,7 @@ func (b *Book) SaleViews() []SaleView {
 	out := make([]SaleView, 0, len(b.Sales))
 	for _, s := range b.Sales {
 		c, _ := b.Customer(s.CustomerID)
-		v := SaleView{Sale: s, Customer: c.Name, Expected: s.Expected()}
+		v := SaleView{Sale: s, Customer: c.Name, Expected: s.Expected(), LawDated: s.LawDated(c.Basis)}
 		if on := s.WithheldDate(c.Basis); on.Zero() {
 			v.Pending = true
 		} else {
@@ -75,7 +79,8 @@ func (b *Book) CertificateViews() []CertificateView {
 // LoadSample fills an empty book with invented customers and invoices around
 // the day given, so the reconciliation has something to show: one customer
 // fully certified, one silent, one who sent a certificate for part of the
-// quarter, and one unpaid invoice that is not expected yet. Every name is
+// quarter, and one customer set to withhold on payment whose invoices the law
+// now dates by the invoice (see PayableRuleFrom). Every name is
 // marked as a sample; none is a real company.
 func (b *Book) LoadSample(today Date) error {
 	if !b.Empty() {
@@ -129,7 +134,8 @@ func (b *Book) LoadSample(today Date) error {
 	cert(trading, lastStart, lastEnd, "WC158", 64000, 100)
 
 	// This quarter: one billed and not yet paid by a customer who withholds
-	// on payment, so nothing is expected for it yet.
+	// on payment. Under the rule since 27 April 2024 it is still expected in
+	// this quarter.
 	sale(property, "S-1031", now.Start(start), "", 250000, 200)
 	return nil
 }
